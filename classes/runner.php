@@ -1,16 +1,27 @@
 <?php
-// This program is free software: you can redistribute it and/or modify it under the terms of the
-// GNU General Public License as published by the Free Software Foundation, version 3 or later.
-// It is distributed WITHOUT ANY WARRANTY. See <https://www.gnu.org/licenses/>.
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 namespace qtype_ngspice;
-
-defined('MOODLE_INTERNAL') || die();
 
 /**
  * Talks to the grading service.
  *
- * @package qtype_ngspice
+ * @package    qtype_ngspice
+ * @copyright  2026 Adriano Ruseler
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class runner {
     /** @var string[] Kinds of measurement. */
@@ -35,7 +46,8 @@ class runner {
         }
         // The address comes from the administrator and is usually internal, which Moodle blocks for ordinary requests.
         $curl = new \curl(['ignoresecurity' => true]);
-        $curl->setHeader(['Authorization: Bearer ' . get_config('qtype_ngspice', 'runnersecret'), 'Content-Type: application/json']);
+        $secret = get_config('qtype_ngspice', 'runnersecret');
+        $curl->setHeader(['Authorization: Bearer ' . $secret, 'Content-Type: application/json']);
         $options = ['CURLOPT_CONNECTTIMEOUT' => 5, 'CURLOPT_TIMEOUT' => $data === null ? 5 : 90];
         if ($data !== null) {
             \core_php_time_limit::raise(120);
@@ -145,7 +157,10 @@ class runner {
         if (!preg_match('/^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(meg|[tgkmunpf])?$/i', $text, $m)) {
             return null;
         }
-        $scale = ['t' => 1e12, 'g' => 1e9, 'meg' => 1e6, 'k' => 1e3, 'm' => 1e-3, 'u' => 1e-6, 'n' => 1e-9, 'p' => 1e-12, 'f' => 1e-15];
+        $scale = [
+            't' => 1e12, 'g' => 1e9, 'meg' => 1e6, 'k' => 1e3,
+            'm' => 1e-3, 'u' => 1e-6, 'n' => 1e-9, 'p' => 1e-12, 'f' => 1e-15,
+        ];
         return (float) $m[1] * (isset($m[2]) ? $scale[strtolower($m[2])] : 1);
     }
 
@@ -177,7 +192,13 @@ class runner {
             return preg_match('/^\.ac/i', $check->analysis) ? 'Hz' : (preg_match('/^\.tran/i', $check->analysis) ? 's' : '');
         }
         $signal = strtolower(trim($check->signal));
-        return strpos($signal, 'db') === 0 ? 'dB' : (strpos($signal, 'phase') === 0 ? "\u{00B0}" : ($signal[0] === 'i' ? 'A' : 'V'));
+        if (strpos($signal, 'db') === 0) {
+            return 'dB';
+        }
+        if (strpos($signal, 'phase') === 0) {
+            return "\u{00B0}";
+        }
+        return $signal[0] === 'i' ? 'A' : 'V';
     }
 
     /**

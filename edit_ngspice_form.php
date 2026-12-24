@@ -1,16 +1,27 @@
 <?php
-// This program is free software: you can redistribute it and/or modify it under the terms of the
-// GNU General Public License as published by the Free Software Foundation, version 3 or later.
-// It is distributed WITHOUT ANY WARRANTY. See <https://www.gnu.org/licenses/>.
-
-defined('MOODLE_INTERNAL') || die();
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 use qtype_ngspice\runner;
 
 /**
  * Editing form of circuit questions.
  *
- * @package qtype_ngspice
+ * @package    qtype_ngspice
+ * @copyright  2026 Adriano Ruseler
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class qtype_ngspice_edit_form extends question_edit_form {
     #[\Override]
@@ -19,7 +30,8 @@ class qtype_ngspice_edit_form extends question_edit_form {
         $mform->addElement('header', 'circuitheader', get_string('circuits', 'qtype_ngspice'));
         $mform->setExpanded('circuitheader');
         foreach (['startdrawing' => '.op', 'solution' => ''] as $name => $default) {
-            $mform->addElement('textarea', $name, get_string($name, 'qtype_ngspice'), ['rows' => 6, 'cols' => 60, 'data-copy' => get_string('copystart', 'qtype_ngspice')]);
+            $attributes = ['rows' => 6, 'cols' => 60, 'data-copy' => get_string('copystart', 'qtype_ngspice')];
+            $mform->addElement('textarea', $name, get_string($name, 'qtype_ngspice'), $attributes);
             $mform->setType($name, PARAM_RAW);
             $mform->setDefault($name, $default);
             $mform->addHelpButton($name, $name, 'qtype_ngspice');
@@ -28,7 +40,8 @@ class qtype_ngspice_edit_form extends question_edit_form {
         foreach (runner::PARTS as $type) {
             $parts[$type] = get_string('part' . strtolower($type), 'filter_ngspice');
         }
-        $mform->addElement('select', 'allowedlist', get_string('allowedparts', 'qtype_ngspice'), $parts, ['multiple' => true, 'size' => 8]);
+        $attributes = ['multiple' => true, 'size' => 8];
+        $mform->addElement('select', 'allowedlist', get_string('allowedparts', 'qtype_ngspice'), $parts, $attributes);
         $mform->setDefault('allowedlist', ['R', 'C', 'L']);
         $mform->addHelpButton('allowedlist', 'allowedparts', 'qtype_ngspice');
         $mform->addElement('selectyesno', 'lockstart', get_string('lockstart', 'qtype_ngspice'));
@@ -44,10 +57,15 @@ class qtype_ngspice_edit_form extends question_edit_form {
         foreach (runner::MEASURES as $measure) {
             $measures[$measure] = get_string('measure' . $measure, 'qtype_ngspice');
         }
-        $text = fn($name, $size, $holder = '') => $mform->createElement('text', $name, get_string($name, 'qtype_ngspice'),
-            ['size' => $size, 'placeholder' => $holder]);
+        $text = fn($name, $size, $holder = '') => $mform->createElement(
+            'text',
+            $name,
+            get_string($name, 'qtype_ngspice'),
+            ['size' => $size, 'placeholder' => $holder]
+        );
+        $title = html_writer::tag('strong', get_string('checkno', 'qtype_ngspice', '{no}'));
         $elements = [
-            $mform->createElement('static', 'checktitle', html_writer::tag('strong', get_string('checkno', 'qtype_ngspice', '{no}'))),
+            $mform->createElement('static', 'checktitle', $title),
             $text('checksignal', 20, 'v(out)'),
             $mform->createElement('select', 'checkmeasure', get_string('checkmeasure', 'qtype_ngspice'), $measures),
             $text('checkat', 10),
@@ -71,7 +89,8 @@ class qtype_ngspice_edit_form extends question_edit_form {
             $options['check' . $name]['advanced'] = true;
         }
         $count = isset($this->question->options->checks) ? count(json_decode($this->question->options->checks) ?: []) : 0;
-        $this->repeat_elements($elements, max(2, $count), $options, 'nochecks', 'addchecks', 1, get_string('addcheck', 'qtype_ngspice'), true);
+        $add = get_string('addcheck', 'qtype_ngspice');
+        $this->repeat_elements($elements, max(2, $count), $options, 'nochecks', 'addchecks', 1, $add, true);
 
         $worker = new moodle_url('/filter/ngspice/vendor/worker.js');
         $PAGE->requires->js_call_amd('qtype_ngspice/board', 'form', [$worker->out(false)]);
@@ -127,7 +146,8 @@ class qtype_ngspice_edit_form extends question_edit_form {
             if ($data['checkweight'][$i] <= 0) {
                 $errors["checkweight[$i]"] = get_string('errorweight', 'qtype_ngspice');
             }
-            if ($data['checkanalysis'][$i] !== '' && !preg_match('/^\.(op|tran|ac|dc)\b[\w\s.+-]*$/i', $data['checkanalysis'][$i])) {
+            $analysis = $data['checkanalysis'][$i];
+            if ($analysis !== '' && !preg_match('/^\.(op|tran|ac|dc)\b[\w\s.+-]*$/i', $analysis)) {
                 $errors["checkanalysis[$i]"] = get_string('erroranalysis', 'qtype_ngspice');
             }
         }
@@ -135,8 +155,12 @@ class qtype_ngspice_edit_form extends question_edit_form {
             return $errors;
         }
         // The solution has to pass its own checks.
-        $question = (object) ['startdrawing' => $data['startdrawing'], 'checks' => json_encode($checks), 'lockstart' => $data['lockstart'],
-            'allowedparts' => implode(',', $data['allowedlist'] ?? [])];
+        $question = (object) [
+            'startdrawing' => $data['startdrawing'],
+            'checks' => json_encode($checks),
+            'lockstart' => $data['lockstart'],
+            'allowedparts' => implode(',', $data['allowedlist'] ?? []),
+        ];
         $result = runner::evaluate($question, qtype_ngspice_question::plain($data['solution']));
         if ($result === null) {
             if ($blank) {
@@ -153,8 +177,11 @@ class qtype_ngspice_edit_form extends question_edit_form {
             if ($check->value === null) {
                 $errors["checksignal[{$rows[$n]}]"] = $check->message;
             } else if ($check->expected !== '' && !$check->passed) {
-                $errors["checkexpected[{$rows[$n]}]"] = get_string('errorexpected', 'qtype_ngspice',
-                    runner::format($check->value, $check->unit));
+                $errors["checkexpected[{$rows[$n]}]"] = get_string(
+                    'errorexpected',
+                    'qtype_ngspice',
+                    runner::format($check->value, $check->unit)
+                );
             }
         }
         return $errors;
