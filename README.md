@@ -28,5 +28,6 @@ The tests use the grading service. Start it with the secret of the tests:
     vendor/bin/phpunit -c question/type/ngspice
     vendor/bin/behat --tags=@qtype_ngspice
 
-Without these variables PHPUnit skips the tests that need the service. .github/workflows/moodle-ci.yml runs everything, and
-Moodle's code style checks, on every push and pull request.
+Without these variables PHPUnit skips the tests that need the service. .github/workflows/moodle-ci.yml runs all of them, and Moodle's code style checks, on every push and pull request with
+Moodle 5.3, PHP 8.4 and PostgreSQL. To test every supported Moodle, from 4.5 to 5.3, start it by hand: Actions > Moodle Plugin
+CI > Run workflow. Do this before a release.
