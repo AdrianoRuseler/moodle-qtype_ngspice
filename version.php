@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component    = 'qtype_ngspice';
-$plugin->version      = 2026122400;
+$plugin->version      = 2026122500;
 $plugin->requires     = 2024100700; // Moodle 4.5.
 $plugin->maturity     = MATURITY_ALPHA;
-$plugin->release      = '0.1.3';
-$plugin->dependencies = ['filter_ngspice' => 2026122306];
+$plugin->release      = '0.2.0';
+$plugin->dependencies = ['filter_ngspice' => 2026122500];

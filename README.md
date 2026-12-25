@@ -3,8 +3,12 @@
 [![Moodle Plugin CI](https://github.com/AdrianoRuseler/moodle-qtype_ngspice/actions/workflows/moodle-ci.yml/badge.svg)](https://github.com/AdrianoRuseler/moodle-qtype_ngspice/actions/workflows/moodle-ci.yml)
 
 Moodle question type: students draw a circuit, and the server simulates it with ngspice and checks the results.
-Needs [filter_ngspice](https://github.com/AdrianoRuseler/moodle-filter_ngspice) 0.7.0 or newer (the drawing board) and the
-grading service [ngspice-runner](https://github.com/AdrianoRuseler/ngspice-runner).
+Needs [filter_ngspice](https://github.com/AdrianoRuseler/moodle-filter_ngspice) 0.23.0 or newer (the drawing board) and the
+grading service [ngspice-runner](https://github.com/AdrianoRuseler/ngspice-runner) 0.2.0 or newer. Update both together: they simulate
+with the same ngspice 47, so that students see the results that are graded.
+
+`SFFM` sources take the frequency of the carrier before that of the signal since ngspice 46. Exchange the two in older questions, also
+in the changes of the checks, and regrade.
 
 Install in question/type/ngspice, then set the address and secret under
 Site administration > Plugins > Question types > Circuit (ngspice).
