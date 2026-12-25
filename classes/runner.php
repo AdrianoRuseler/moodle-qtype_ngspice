@@ -28,7 +28,7 @@ class runner {
     const MEASURES = ['at', 'max', 'min', 'pp', 'avg', 'rms', 'cross'];
 
     /** @var string[] Part types that a teacher can allow. Ground, node names and ammeters are always allowed. */
-    const PARTS = ['R', 'C', 'L', 'V', 'I', 'D', 'LED', 'ZENER', 'NPN', 'PNP', 'NMOS', 'PMOS', 'OPAMP'];
+    const PARTS = ['R', 'C', 'L', 'V', 'I', 'D', 'LED', 'ZENER', 'NPN', 'PNP', 'NMOS', 'PMOS', 'OPAMP', 'IC'];
 
     /**
      * Sends a request.
