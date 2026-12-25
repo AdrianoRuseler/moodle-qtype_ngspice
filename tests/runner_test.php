@@ -41,6 +41,16 @@ final class runner_test extends \advanced_testcase {
     }
 
     /**
+     * Every part that a teacher can allow has a name, and all of them together fit in the database.
+     */
+    public function test_parts(): void {
+        foreach (runner::PARTS as $type) {
+            $this->assertTrue(get_string_manager()->string_exists('part' . strtolower($type), 'filter_ngspice'), $type);
+        }
+        $this->assertLessThanOrEqual(255, strlen(implode(',', runner::PARTS)));
+    }
+
+    /**
      * A tolerance is a percentage or a value.
      */
     public function test_tolerance(): void {
