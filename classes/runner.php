@@ -30,7 +30,7 @@ class runner {
     /** @var string[] Part types that a teacher can allow. Ground, node names and ammeters are always allowed. */
     const PARTS = ['R', 'C', 'L', 'V', 'I', 'D', 'LED', 'ZENER', 'NPN', 'PNP', 'NMOS', 'PMOS', 'OPAMP', 'IC',
         'NMOS4', 'PMOS4', 'NVDMOS', 'PVDMOS', 'NJF', 'PJF', 'NMF', 'PMF', 'SW', 'CSW', 'E', 'G', 'F', 'H', 'B', 'K', 'T', 'LTRA',
-        'TXL', 'CPL', 'URC', 'XS', 'TIMER'];
+        'TXL', 'CPL', 'URC', 'XS', 'TIMER', 'PWM'];
 
     /**
      * Sends a request.
